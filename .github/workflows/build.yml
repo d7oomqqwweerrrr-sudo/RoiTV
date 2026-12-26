@@ -15,6 +15,8 @@ jobs:
         with:
           channel: stable
       - run: |
+          trap 'm=$(grep -iE -A3 "error|exception|went wrong" /tmp/log.txt | head -30); echo "::error::${m//$'\''\n'\''/%0A}"' ERR
+          set -E
           flutter create --platforms=android --org com.roi --project-name roi app
           cat main.dart part2.dart > app/lib/main.dart
           rm -rf app/test
@@ -24,7 +26,7 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-feature android:name="android.software.leanback" android:required="false"/>\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>\n    <application android:usesCleartextTraffic="true" android:banner="@mipmap/ic_launcher"#' $M
           sed -i 's#android:label="roi"#android:label="roitv"#' $M
           sed -i 's#<category android:name="android.intent.category.LAUNCHER"/>#&\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>#' $M
-          flutter build apk --release --split-per-abi --dart-define=SB_URL=${{ secrets.SB_URL }} --dart-define=SB_KEY=${{ secrets.SB_KEY }}
+          flutter build apk --release --split-per-abi --dart-define=SB_URL=${{ secrets.SB_URL }} --dart-define=SB_KEY=${{ secrets.SB_KEY }} > /tmp/log.txt 2>&1
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
