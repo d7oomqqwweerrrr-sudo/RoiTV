@@ -111,4 +111,11 @@ class _PlayerState extends State<Player> {
   }
 
   @override
-  Widget build(Build
+  Widget build(BuildContext context) => Scaffold(
+      body: Center(
+          child: video.value.isInitialized
+              ? AspectRatio(
+                  aspectRatio: video.value.aspectRatio,
+                  child: VideoPlayer(video))
+              : const CircularProgressIndicator()));
+}
