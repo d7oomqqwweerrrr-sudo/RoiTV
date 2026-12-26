@@ -8,11 +8,38 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   static const tabs = {'search': 'البحث', 'movie': 'الأفلام', 'series': 'المسلسلات', 'live': 'البث المباشر', 'settings': 'الإعدادات'};
-  String tab = 'live', query = '';
+  String tab = 'live', query = '', note = '';
+  final link = TextEditingController();
+  List<Item> items = [];
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      link.text = p.getString('m3u') ?? '';
+      if (link.text.isNotEmpty) load();
+    });
+  }
+
+  Future<void> load() async {
+    setState(() => note = 'جاري التحميل...');
+    try {
+      final url = link.text.trim();
+      final r = await http.get(Uri.parse(url)).timeout(const Duration(seconds: 90));
+      final found = parseM3u(utf8.decode(r.bodyBytes, allowMalformed: true));
+      final p = await SharedPreferences.getInstance();
+      await p.setString('m3u', url);
+      items = found;
+      note = 'تم تحميل ${found.length}';
+    } catch (e) {
+      note = 'الرابط ما اشتغل';
+    }
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
-    final list = widget.items.where((i) => tab == 'search' ? query.isNotEmpty && i.name.toLowerCase().contains(query) : i.type == tab).toList();
+    final list = items.where((i) => tab == 'search' ? query.isNotEmpty && i.name.toLowerCase().contains(query) : i.type == tab).toList();
     return Scaffold(body: SafeArea(child: Column(children: [
       SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -25,9 +52,16 @@ class _HomeState extends State<Home> {
       if (tab == 'search') TextField(decoration: const InputDecoration(hintText: 'اكتب اسم العمل أو القناة'), onChanged: (v) => setState(() => query = v.toLowerCase())),
       Expanded(
           child: tab == 'settings'
-              ? Center(child: Text('اشتراكك ينتهي: ${widget.expires}', style: const TextStyle(fontSize: 22)))
+              ? ListView(padding: const EdgeInsets.all(24), children: [
+                  Text('اشتراك التطبيق ينتهي: ${widget.expires}'),
+                  const SizedBox(height: 16),
+                  TextField(controller: link, textDirection: TextDirection.ltr, decoration: const InputDecoration(labelText: 'رابط IPTV (M3U)')),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: load, child: const Text('حفظ وتحميل')),
+                  Text(note),
+                ])
               : list.isEmpty
-                  ? const Center(child: Text('لا يوجد محتوى'))
+                  ? const Center(child: Text('أضف اشتراكك من الإعدادات'))
                   : ListView.builder(itemCount: list.length, itemBuilder: (c, n) => ListTile(title: Text(list[n].name), subtitle: Text(list[n].group), onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => Player(list[n])))))),
     ])));
   }
@@ -77,5 +111,4 @@ class _PlayerState extends State<Player> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(body: Center(child: video.value.isInitialized ? AspectRatio(aspectRatio: video.value.aspectRatio, child: VideoPlayer(video)) : const CircularProgressIndicator()));
-}
+  Widget build(Build
