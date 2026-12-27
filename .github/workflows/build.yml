@@ -22,7 +22,7 @@ jobs:
           cat > /tmp/k.py <<'EOF'
           p='app/lib/main.dart'
           s=open(p,encoding='utf-8').read()
-                      h=s.index('const cine = ')
+          h=s.index('const cine = ')
           a=s.rindex('@override',0,s.rindex('Widget build',0,h))
           b=s.rindex('}',0,h)
           new=r'''@override
@@ -61,24 +61,24 @@ jobs:
           '''
           open(p,'w',encoding='utf-8').write(s[:a]+new+s[b:])
           EOF
-          python3 /tmp/k.py
+          python3 /tmp/k.py > /tmp/log.txt 2>&1
           rm -rf app/test
           cd app
           flutter pub add http shared_preferences video_player
           pip install -q pillow
+          curl -fsSL -o /tmp/lora.ttf 'https://github.com/google/fonts/raw/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf'
           cat > /tmp/i.py <<'EOF'
           import glob, os
           from PIL import Image, ImageDraw, ImageFont
-          F='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
           def make(w,h,p):
-              im=Image.new('RGB',(w,h),(142,82,196))
-              ImageDraw.Draw(im).text((w/2,h/2),'Roi TV',font=ImageFont.truetype(F,max(8,int(w*0.19))),anchor='mm',fill='white')
-              im.save(p)
+              im=Image.new('RGB',(w*4,h*4),(238,232,250))
+              ImageDraw.Draw(im).text((w*2,h*2),'Roi',font=ImageFont.truetype('/tmp/lora.ttf',int(h*4*0.5)),anchor='mm',fill=(112,82,168))
+              im.resize((w,h),Image.LANCZOS).save(p)
           for p in glob.glob('android/app/src/main/res/mipmap-*/ic_launcher.png'):
               s=Image.open(p).width
               make(s,s,p)
           os.makedirs('android/app/src/main/res/drawable',exist_ok=True)
-          make(320,180,'android/app/src/main/res/drawable/banner.png')
+          make(640,360,'android/app/src/main/res/drawable/banner.png')
           EOF
           python3 /tmp/i.py
           M=android/app/src/main/AndroidManifest.xml
