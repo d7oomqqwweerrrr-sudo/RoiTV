@@ -18,7 +18,7 @@ jobs:
           trap 'm=$(grep -iE -A3 "error|exception|went wrong" /tmp/log.txt | head -30); echo "::error::${m//$'\''\n'\''/%0A}"' ERR
           set -E
           flutter create --platforms=android --org com.roi --project-name roi app
-          cat main.dart part2.dart > app/lib/main.dart
+          cat Main.dart Part2.dart > app/lib/main.dart
           cat > /tmp/k.py <<'EOF'
           p='app/lib/main.dart'
           s=open(p,encoding='utf-8').read()
