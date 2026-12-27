@@ -22,7 +22,7 @@ jobs:
           cat > /tmp/k.py <<'EOF'
           p='app/lib/main.dart'
           s=open(p,encoding='utf-8').read()
-          h=s.index('class Home ')
+                      h=s.index('const cine = ')
           a=s.rindex('@override',0,s.rindex('Widget build',0,h))
           b=s.rindex('}',0,h)
           new=r'''@override
