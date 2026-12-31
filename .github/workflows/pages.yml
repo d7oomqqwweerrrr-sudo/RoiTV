@@ -1,0 +1,17 @@
+name: Web
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh release list --repo $GITHUB_REPOSITORY --json tagName -q '[.[].tagName|select(startswith("lg-"))][0]')
+          gh release download $t --repo $GITHUB_REPOSITORY -p '*.ipk'
+          ar x *.ipk && tar xzf data.tar.gz
+          mkdir site && cp usr/palm/applications/com.roi.tv/index.html site/
+          cd site && git init -q && git add . && git -c user.name=roi -c user.email=roi@users.noreply.github.com commit -qm web
+          git push -f https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY HEAD:gh-pages
